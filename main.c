@@ -6,7 +6,7 @@
 #include <string.h>
 
 #define size_of_buffer 100
-static Node *read_numbers();
+static Node *read_numbers(char *original);
 static int show_file(char *filename);
 
 int main(int argc, char *argv[]) {
@@ -93,9 +93,8 @@ static int show_file(char *filename) {
     return 0;
 }
 
-static Node *read_numbers() {
-    int again = 1;
-    while (again) {
+static Node *read_numbers(char *original) {
+    while (1) {
         char buffer[size_of_buffer];
         puts("Введите целые числа через пробел:");
         if (fgets(buffer, sizeof(buffer), stdin) == NULL) {
@@ -113,32 +112,32 @@ static Node *read_numbers() {
             char check_buffer[sizeof buffer];
             strcpy(check_buffer, buffer);
             check_buffer[strcspn(check_buffer, "\n")] = '\0';
-            char *meow;
-            meow = strtok(check_buffer, " ");
-            if (meow == NULL) {
+            char *token;
+            token = strtok(check_buffer, " ");
+            if (token == NULL) {
                 puts("Введите хотя бы одно число.");
                 continue;
             }
-            while (meow != NULL) {
+            while (token != NULL) {
                 char *end;
-                long value = strtol(meow, &end, 10);
+                long value = strtol(token, &end, 10);
 
-                if (isspace((unsigned char)meow[0]) || end == meow || *end != '\0' ||
+                if (isspace((unsigned char)token[0]) || end == token || *end != '\0' ||
                     value < INT_MIN || value > INT_MAX) {
                     puts("Некорректное число или число вне диапазона int. Повторите ввод.");
                     break;
                 }
-                meow = strtok(NULL, " ");
+                token = strtok(NULL, " ");
             }
-            if (meow != NULL) {
+            if (token != NULL) {
                 continue;
             }
             strcpy(check_buffer, buffer);
             check_buffer[strcspn(check_buffer, "\n")] = '\0';
-            meow = strtok(check_buffer, " ");
+            token = strtok(check_buffer, " ");
             Node *top = NULL;
-            while (meow != NULL) {
-                int number = atoi(meow);
+            while (token != NULL) {
+                int number = atoi(token);
                 Node *new_top = push(top, number);
                 if (new_top == NULL) {
                     puts("Ошибка при выделении памяти, очистка стека и выход");
@@ -146,8 +145,9 @@ static Node *read_numbers() {
                     return NULL;
                 }
                 top = new_top;
-                meow = strtok(NULL, " ");
+                token = strtok(NULL, " ");
             }
+            strcpy(original, buffer);
             return top;
         }
     }
