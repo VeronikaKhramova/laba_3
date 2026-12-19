@@ -1,0 +1,4 @@
+#Shift + Option + F - комбинация клавиш для форматирования
+BasedOnStyle: LLVM
+IndentWidth: 4
+ColumnLimit: 100
