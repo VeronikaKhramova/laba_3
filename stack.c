@@ -53,16 +53,3 @@ void stack_print(Stack *stack) {
     putchar('\n');
 }
 
-int is_empty(Stack *stack) {
-    if(stack->top == NULL) {
-        return 1;
-    }
-    return 0;
-}
-
-int* peek(Stack *stack) {
-    if (stack->top == NULL) {
-        return NULL;
-    }
-    return &(stack->top->data);
-}
