@@ -1,85 +1,124 @@
 #include "stack.h"
-#include <stddef.h>
+#include <stdlib.h>
 
-static Node *insert_sorted(Node *sorted, Node *new_node){
-    if (sorted == NULL || new_node->data < sorted->data) {
-        new_node->next = sorted;
-        return new_node;
+Node *insertion_sort(Stack *stack) {
+    if (stack->top == NULL) {
+        return NULL;
     }
-    Node *current = sorted;
-    while (current->next != NULL && current->next->data < new_node->data) {
-        current = current->next;
+    Stack *supported_stack = malloc(sizeof(Stack));
+    if (supported_stack == NULL) {
+        return NULL;
     }
-    new_node->next = current->next;
-    current->next = new_node;
-    return sorted;
-}
-
-Node *insertion_sort(Node *top){
-    Node *sorted = NULL;
-    Node *current = top;
-    while (current != NULL) {
-        Node *next = current->next;
-        sorted = insert_sorted(sorted, current);
-        current = next;
-    }
-    return sorted;
-}
-
-static Node *merge_sorted(Node *left, Node *right){
-    if (left == NULL){ 
-        return right;
-    }
-    if (right == NULL){
-        return left;
-    }
-    Node *result = NULL;
-    Node *tail = NULL;
-    while (left != NULL && right != NULL){
-        Node *chosen;
-        if (left->data <= right->data){
-            chosen = left;
-            left = left->next;
-        } else {
-            chosen = right;
-            right = right->next;
+    supported_stack->top = NULL;
+    while (stack->top != NULL) {
+        int current;
+        pop(stack, &current);
+        while (supported_stack->top != NULL && supported_stack->top->data < current) {
+            int moved = supported_stack->top->data;
+            pop(supported_stack, &moved);
+            push(stack, moved);
         }
-        if (result == NULL){
-            result = chosen;
-            tail = chosen;
-        } else {
-            tail->next = chosen;
-            tail = chosen;
-        }
+        push(supported_stack, current);
     }
-    if (left != NULL){
-        tail->next = left;
-    } else {
-        tail->next = right;
+    while (supported_stack->top != NULL) {
+        int moved = supported_stack->top->data;
+        pop(supported_stack, &moved);
+        push(stack, moved);
     }
-    return result;
+    free(supported_stack);
+    return stack->top;
 }
 
-Node *merge_sort(Node *top){
-    if (top == NULL || top->next == NULL){
-        return top;
+static void replase_stack(Stack *stack, Stack *extra_stack) {
+    while (extra_stack->top != NULL) {
+        int current;
+        pop(extra_stack, &current);
+        push(stack, current);
     }
-    Node *current = top;
-    int k = 0;
-    while (current!= NULL){
-        current = current->next;
-        k++;
+}
+
+static Stack *merge_sored(Stack *stack, Stack *extra_stack) {
+    if (stack->top == NULL && extra_stack->top == NULL) {
+        return NULL;
     }
-    int mid = 0;
-    Node *left = top;
-    Node *current_left = top;
-    while (mid < k / 2-1){
-        current_left = current_left->next;
-        mid++;
+    if (extra_stack->top == NULL) {
+        return stack;
     }
-    Node *right = current_left->next;
-    current_left->next = NULL;
-    left = merge_sort(left);
-right = merge_sort(right);
-return merge_sorted(left, right);
+    Stack *result_stack = malloc(sizeof(Stack));
+    if (result_stack == NULL) {
+        return NULL;
+    }
+    result_stack->top = NULL;
+    while (stack->top != NULL && extra_stack->top != NULL) {
+        int stack_top = stack->top->data;
+        int extra_stack_top = extra_stack->top->data;
+        if (stack_top >= extra_stack_top) {
+            int moved = stack_top;
+            pop(stack, &moved);
+            push(result_stack, moved);
+        } else {
+            int moved = extra_stack_top;
+            pop(extra_stack, &moved);
+            push(result_stack, moved);
+        }
+    }
+    while (stack->top != NULL) {
+        int moved = stack->top->data;
+        pop(stack, &moved);
+        push(result_stack, moved);
+    }
+    while (extra_stack->top != NULL) {
+        int moved = extra_stack->top->data;
+        pop(extra_stack, &moved);
+        push(result_stack, moved);
+    }
+    replase_stack(stack, result_stack);
+    free(result_stack);
+    return stack;
+}
+
+static int counter_of_elements(Stack *stack, Stack *extra_stack) {
+    int counter = 0;
+    while (stack->top != NULL) {
+        int current;
+        pop(stack, &current);
+        push(extra_stack, current);
+        counter++;
+    }
+    replase_stack(stack, extra_stack);
+    return counter;
+}
+
+Node *merge_sort(Stack *stack) {
+    if (stack->top == NULL) {
+        return NULL;
+    }
+    Stack *extra_stack = malloc(sizeof(Stack));
+    if (extra_stack == NULL) {
+        return NULL;
+    }
+    extra_stack->top = NULL;
+    int count = counter_of_elements(stack, extra_stack);
+    if (count <= 1) {
+        free(extra_stack);
+        return stack->top;
+    }
+    for (int i = 0; i < count / 2; i++) {
+        int current;
+        pop(stack, &current);
+        push(extra_stack, current);
+    }
+    if (merge_sort(stack) == NULL || merge_sort(extra_stack) == NULL) {
+        replase_stack(stack, extra_stack);
+        free(extra_stack);
+        return NULL;
+    }
+
+    if (merge_sored(stack, extra_stack) == NULL) {
+        replase_stack(stack, extra_stack);
+        free(extra_stack);
+        return NULL;
+    }
+    free(extra_stack);
+    return stack->top;
 }
