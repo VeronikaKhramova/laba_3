@@ -1,23 +1,28 @@
 
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
 
-typedef struct Node{
+typedef struct Node {
     int data;
     struct Node *next;
 } Node;
 
-Node *push(Node *top, int data){
+typedef struct Stack {
+    Node *top;
+} Stack;
+
+Node *push(Stack *top, int data) {
     Node *new_element = malloc(sizeof(Node));
-    if (new_element == NULL){
+    if (new_element == NULL) {
         return NULL;
     }
     new_element->data = data;
-    new_element->next = top;
+    new_element->next = Stack->top;
     return new_element;
 }
-Node *pop(Node *top, int *removed_data){
-    if (top == NULL){
+
+Node *pop(Node *top, int *removed_data) {
+    if (top == NULL) {
         return NULL;
     }
     *removed_data = top->data;
@@ -25,36 +30,20 @@ Node *pop(Node *top, int *removed_data){
     free(top);
     return new_top;
 }
-
-int stack_set(Node *top, int position, int data){
-    if (position<1){
-        return 0;
-    }
-    Node *current = top;
-    for(int i=0; i<position-1; i++){
-        if (current == NULL){
-            return 0;
-        }
-        current=current->next;
-    }
-    if (current == NULL){
-            return 0;
-    }
-    current->data=data;
-    return 1;
-}
-
-Node *stack_clear(Node *top){
+// Данную функцию если она необходима для реализации сортировок следует реализовать с использованием
+// других функций работы со стеком, а не напрямую через структуру Node
+//она не использовалась в коде так что я ее удалила
+Node *stack_clear(Node *top) {
     int removed_data = 0;
-    while (top != NULL){
+    while (top != NULL) {
         top = pop(top, &removed_data);
     }
     return top;
 }
 
-void stack_print(Node *top){
+void stack_print(Node *top) {
     Node *current = top;
-    while (current != NULL){
+    while (current != NULL) {
         printf("%d ", current->data);
         current = current->next;
     }
