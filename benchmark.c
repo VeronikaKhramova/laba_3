@@ -5,8 +5,8 @@
 static Node *read_test_stack(char *filename);
 
 int main(void) {
-    Node *for_insertion = read_test_stack("tests/5000.txt");
-    Node *for_merge = read_test_stack("tests/5000.txt");
+    Node *for_insertion = read_test_stack("tests/100000.txt");
+    Node *for_merge = read_test_stack("tests/100000.txt");
     if (for_insertion == NULL || for_merge == NULL) {
         stack_clear(for_insertion);
         stack_clear(for_merge);

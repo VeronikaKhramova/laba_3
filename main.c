@@ -6,7 +6,7 @@
 #include <string.h>
 
 #define size_of_buffer 100
-static Node *read_numbers(char *original);
+static Node *read_numbers(Stack *stack, char *original);
 static int show_file(char *filename);
 
 int main(int argc, char *argv[]) {
@@ -21,42 +21,56 @@ int main(int argc, char *argv[]) {
     while (again) {
         do {
             char original[size_of_buffer];
-            Node *top = read_numbers(original);
-            if (top == NULL) {
+            Stack *stack = malloc(sizeof *stack);
+            if (stack == NULL) {
                 puts("Не удалось выделить память для стека.");
+                break;
+            }
+            stack->top = NULL;
+
+            if (read_numbers(stack, original) == NULL) {
+                stack_clear(stack);
+                free(stack);
+                break;
+            }
+            if (insertion_sort(stack) == NULL) {
+                puts("Не удалось отсортировать стек.");
+                stack_clear(stack);
+                free(stack);
                 break;
             }
             FILE *file = fopen("result.txt", "w");
             if (file == NULL) {
                 puts("Не удалось открыть result.txt для записи.");
-                stack_clear(top);
+                stack_clear(stack);
+                free(stack);
                 break;
             }
-            fprintf(file, "%s", original);
+            fputs(original, file);
             if (strchr(original, '\n') == NULL) {
                 fputc('\n', file);
             }
-            top = insertion_sort(top);
-            for (Node *current = top; current != NULL; current = current->next) {
-                if (current != top) {
+            puts("Отсортированный ряд:");
+            stack_print(stack);
+            int first = 1;
+            while (stack->top != NULL) {
+                int value;
+                pop(stack, &value);
+                if (!first) {
                     fputc(' ', file);
                 }
-                fprintf(file, "%d", current->data);
+                fprintf(file, "%d", value);
+                first = 0;
             }
             fputc('\n', file);
-
             int write_failed = ferror(file);
             if (fclose(file) == EOF) {
                 write_failed = 1;
             }
+            free(stack);
             if (write_failed) {
                 puts("Не удалось полностью записать result.txt.");
-                stack_clear(top);
-                break;
             }
-            puts("Отсортированный ряд:");
-            stack_print(top);
-            stack_clear(top);
         } while (0);
         puts("Хотите повторить программу? Введите 1 для повторного запуска или 0 для выхода.");
         char answer[size_of_buffer];
@@ -93,7 +107,7 @@ static int show_file(char *filename) {
     return 0;
 }
 
-static Node *read_numbers(char *original) {
+static Node *read_numbers(Stack *stack, char *original) {
     while (1) {
         char buffer[size_of_buffer];
         puts("Введите целые числа через пробел:");
@@ -110,7 +124,7 @@ static Node *read_numbers(char *original) {
                 continue;
             }
             char check_buffer[sizeof buffer];
-            strcpy(check_buffer, buffer);
+            strcpy(check_buffer, buffer); // копирует строки
             check_buffer[strcspn(check_buffer, "\n")] = '\0';
             char *token;
             token = strtok(check_buffer, " ");
@@ -135,20 +149,17 @@ static Node *read_numbers(char *original) {
             strcpy(check_buffer, buffer);
             check_buffer[strcspn(check_buffer, "\n")] = '\0';
             token = strtok(check_buffer, " ");
-            Node *top = NULL;
             while (token != NULL) {
                 int number = atoi(token);
-                Node *new_top = push(top, number);
-                if (new_top == NULL) {
+                if (push(stack, number) == NULL) {
                     puts("Ошибка при выделении памяти, очистка стека и выход");
-                    stack_clear(top);
+                    stack_clear(stack);
                     return NULL;
                 }
-                top = new_top;
                 token = strtok(NULL, " ");
             }
             strcpy(original, buffer);
-            return top;
+            return stack->top;
         }
     }
 }

@@ -16,7 +16,5 @@ Node *stack_clear(Stack *stack);
 void stack_print(Stack *stack);
 Node *insertion_sort(Stack *stack);
 Node *merge_sort(Stack *stack);
-int is_empty(Stack *stack);
-int *peek(Stack *stack);
 
 #endif
